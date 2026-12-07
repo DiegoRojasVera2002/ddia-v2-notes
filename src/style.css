@@ -1,6 +1,6 @@
 @font-face { font-family: 'Excalifont'; src: url('/fonts/excalifont.woff2') format('woff2'); font-display: block; }
 :root {
-  --ink: #1e1e1e; --muted: #6b6b6b; --paper: #fffdf5; --dot: #e6dfc9; --card: #fff; --ink2: #333; --soft: #55524a; --line: #c9c2aa; --glass: var(--glass);
+  --ink: #1e1e1e; --muted: #6b6b6b; --paper: #fffdf5; --dot: #e6dfc9; --card: #fff; --ink2: #333; --soft: #55524a; --line: #c9c2aa; --glass: rgba(255,253,245,.92);
   --b: #a5d8ff; --bs: #1971c2; --g: #b2f2bb; --gs: #2f9e44; --y: #ffec99; --ys: #e67700; --r: #ffc9c9; --rs: #e03131;
   --p: #d0bfff; --ps: #6741d9; --o: #ffd8a8; --os: #e8590c; --t: #96f2d7; --ts: #099268; --k: #fcc2d7; --ks: #c2255c;
   --hand: 255px 15px 225px 15px / 15px 225px 15px 255px;
@@ -255,7 +255,7 @@ html.dark img { opacity: .95; }
 .theme-btn { font: inherit; font-size: 17px; line-height: 1; width: 36px; height: 32px; display: grid; place-items: center; cursor: pointer; border: 2.5px solid var(--ink); border-radius: var(--hand); background: var(--card); box-shadow: 2px 3px 0 var(--ink); color: var(--ink); padding: 0; }
 .theme-btn:hover { transform: translate(-1px,-1px) rotate(-6deg); }
 .login-lang { display: flex; gap: 10px; align-items: center; }
-body, .card, .btn, .tile, .topbar, .side { transition: background-color .25s, color .25s, border-color .25s; }
+body, .card, .btn, .tile { transition: background-color .25s, color .25s, border-color .25s; }
 @media (max-width: 700px) { .theme-btn { width: 30px; height: 28px; font-size: 15px; } }
 
 /* ===== Modo cuaderno ===== */
@@ -309,3 +309,9 @@ html.dark .fb-bg { background: rgba(0,0,0,.55); }
 .fb-done { text-align: center; padding: 10px 0 4px; } .fb-big { font-size: 54px; } .fb-done p { color: var(--muted); margin: 6px 0 18px; }
 @media (max-width: 700px) { .fb { padding: 20px 16px 16px; transform: none; } .fb h3 { font-size: 22px; } }
 .fb .btn.solid { background: var(--y); }
+
+@media (max-width: 999px) {
+  .side { background: var(--paper); box-shadow: 6px 0 0 var(--ink), 0 0 40px rgba(0,0,0,.18); }
+  .scrim { inset: 0 !important; background: rgba(30,30,30,.35) !important; backdrop-filter: blur(1.5px); }
+}
+@media (max-width: 999px) { .side { z-index: 70; } .scrim { z-index: 65; } }
