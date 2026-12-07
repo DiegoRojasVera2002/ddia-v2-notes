@@ -5,7 +5,7 @@ export function generateStaticParams() {
 }
 export async function generateMetadata({ params }) {
   const { n } = await params;
-  return { title: `Cap. ${n} · DDIA` };
+  return { title: `Ch. ${n} · ddia-v2-notes` };
 }
 export default async function Page({ params }) {
   const { n } = await params;

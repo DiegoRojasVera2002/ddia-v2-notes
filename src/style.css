@@ -150,8 +150,8 @@ body.side-mini .side-title { text-align: center; border-top: 2px dashed #bbb; ma
 .login-go:hover { transform: translate(-1px,-1px); box-shadow: 4px 5px 0 var(--ink); } .login-go:disabled { opacity: .6; cursor: wait; }
 .login-go .g { font-family: Arial, sans-serif; font-weight: 700; color: #fff; background: #4285f4; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 16px; }
 .login-note { color: var(--muted); font-size: 15px; margin: 16px 0 0; }
-.login-wait { min-height: 100dvh; display: grid; place-items: center; font-size: 48px; }
-@media (min-width: 1000px) { .login-page, .login-wait { margin-left: calc(-1 * var(--sw)); } .login-lang { right: calc(20px - 0px); } }
+.login-wait { min-height: 60dvh; display: grid; place-items: center; font-size: 48px; }
+@media (min-width: 1000px) { .login-page { margin-left: calc(-1 * var(--sw)); } .login-lang { right: calc(20px - 0px); } }
 
 /* Home minimalista */
 .home-hero.min { padding: 28px 0 8px; } .home-hero.min h1 { font-size: 40px; margin: 4px 0 8px; } .home-hero.min .sub { font-size: 19px; color: var(--muted); max-width: 620px; }

@@ -1,5 +1,6 @@
 import '../style.css';
 import { THEME_BOOT } from '../theme.jsx';
+import { Shell } from '../App.jsx';
 
 export const metadata = {
   title: 'ddia-v2-notes · Designing Data-Intensive Applications',
@@ -14,7 +15,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
         <link rel="preload" href="/fonts/excalifont.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
-      <body>{children}</body>
+      <body><Shell>{children}</Shell></body>
     </html>
   );
 }

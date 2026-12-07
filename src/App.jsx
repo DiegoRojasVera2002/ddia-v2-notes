@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Diagram } from './diagram.jsx';
 import { CHAPTERS, PARTS, PARTS_EN, chapterIn } from './content/index.js';
@@ -53,6 +53,7 @@ function Topbar({ cur }) {
   useEffect(() => { document.body.classList.toggle('side-mini', mini); }, [mini]);
   // El menú se vuelve a montar en cada página: guarda y restaura su scroll,
   // y se asegura de que el capítulo actual quede a la vista.
+  useEffect(() => { setOpen(false); }, [cur]);
   const sideRef = useRef(null);
   useEffect(() => {
     const el = sideRef.current; if (!el) return;
@@ -113,7 +114,6 @@ function Home() {
   const done = m ? CHAPTERS.filter(c => scoreOf(c.n)?.best >= 4).length : 0;
   return (
     <>
-      <Topbar />
       <main className="wrap">
         <section className="home-hero min">
           <div className="kicker">Martin Kleppmann & Chris Riccomini</div>
@@ -253,7 +253,6 @@ function Chapter({ c: c0 }) {
   const prev = prev0 && chapterIn(prev0, lang), next = next0 && chapterIn(next0, lang);
   return (
     <>
-      <Topbar cur={c.n} />
       <main className={'wrap c-' + c.c}>
         <section className="hero">
           <div className="bignum">{c.n}</div>
@@ -308,15 +307,25 @@ function Chapter({ c: c0 }) {
   );
 }
 
-function Gate({ ch }) {
+// Layout compartido: barra superior + menú lateral se montan una sola vez y no se
+// vuelven a crear al cambiar de capítulo (así el menú conserva su scroll).
+function ShellInner({ children }) {
+  const path = usePathname() || '/';
   const { user, ready } = useAuth();
   const router = useRouter();
+  const isLogin = path.startsWith('/login');
+  const m = path.match(/^\/capitulo\/(\d+)/);
+  const cur = m ? Number(m[1]) : 0;
+  useEffect(() => { if (!isLogin && authEnabled && ready && !user) router.replace('/login'); }, [isLogin, ready, user, router]);
+  if (isLogin) return children;
   const blocked = authEnabled && (!ready || !user);
-  useEffect(() => { if (authEnabled && ready && !user) router.replace('/login'); }, [ready, user, router]);
-  if (blocked) return <div className="login-wait">✏️</div>;
-  return !ch ? <Home /> : <NotebookProvider n={ch}><Chapter c={CHAPTERS[ch - 1]} /></NotebookProvider>;
+  return <><Topbar cur={cur} />{blocked ? <div className="login-wait">✏️</div> : children}</>;
+}
+
+export function Shell({ children }) {
+  return <LangProvider><AuthProvider><ShellInner>{children}</ShellInner></AuthProvider></LangProvider>;
 }
 
 export function App({ ch }) {
-  return <LangProvider><AuthProvider><Gate ch={ch} /></AuthProvider></LangProvider>;
+  return !ch ? <Home /> : <NotebookProvider n={ch}><Chapter c={CHAPTERS[ch - 1]} /></NotebookProvider>;
 }

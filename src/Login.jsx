@@ -1,8 +1,8 @@
 'use client';
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { LangProvider, useLang } from './i18n.jsx';
-import { AuthProvider, useAuth } from './auth.jsx';
+import { useLang } from './i18n.jsx';
+import { useAuth } from './auth.jsx';
 import { authEnabled } from './lib/supabase.js';
 import { LangSwitch } from './App.jsx';
 import { ThemeSwitch } from './theme.jsx';
@@ -37,5 +37,5 @@ function Inner() {
 }
 
 export function Login() {
-  return <LangProvider><AuthProvider><Inner /></AuthProvider></LangProvider>;
+  return <Inner />;
 }
