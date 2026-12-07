@@ -93,26 +93,25 @@ function Home() {
     <>
       <Topbar />
       <main className="wrap">
-        <section className="home-hero">
+        <section className="home-hero min">
           <div className="kicker">Martin Kleppmann & Chris Riccomini</div>
           <h1>Designing Data-Intensive Applications</h1>
           <p className="sub">{t.heroSub((x) => <u>{x}</u>)}</p>
           <div className="progress"><div className="bar"><i style={{ width: (done / 14) * 100 + '%' }} /></div><span>{t.mastered(done)}</span></div>
         </section>
         {parts.map((p, pi) => (
-          <section key={pi} className="part">
+          <section key={pi} className="part min">
             <h2 className="squiggle">{p.name}</h2><p className="muted">{p.desc}</p>
-            <div className="grid">
+            <div className="rows">
               {CHAPTERS.filter(c0 => c0.part === pi).map(c0 => {
                 const c = chapterIn(c0, lang);
                 const s = m ? scoreOf(c.n) : null;
                 return (
-                  <Link key={c.n} href={href(c.n)} className={'card chap c-' + c.c}>
-                    <div className="num">{c.n}</div>
-                    <div className="emo">{c.emoji}</div>
-                    <h3>{c.title}</h3>
-                    <p>{c.tagline}</p>
-                    <div className="meta">{s ? <span className="badge ok">{t.quizBadge(s.best)}</span> : <span className="badge">{t.untried}</span>}<span className="go">{t.enter}</span></div>
+                  <Link key={c.n} href={href(c.n)} className="row">
+                    <span className="rn">{c.n}</span>
+                    <span className="rt"><b>{c.title}</b><small>{c.tagline}</small></span>
+                    <span className={'rs' + (s?.best >= 4 ? ' ok' : '')}>{s ? t.quizBadge(s.best) : ''}</span>
+                    <span className="ra">→</span>
                   </Link>
                 );
               })}
