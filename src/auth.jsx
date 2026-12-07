@@ -65,7 +65,7 @@ export function AuthProvider({ children }) {
     return () => sub.subscription.unsubscribe();
   }, [syncScores]);
 
-  const signIn = () => supabase()?.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+  const signIn = () => supabase()?.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + '/' } });
   const signOut = async () => { await supabase()?.auth.signOut(); setUser(null); setVersion(v => v + 1); };
 
   return <Ctx.Provider value={{ user, ready, version, signIn, signOut }}>{children}</Ctx.Provider>;

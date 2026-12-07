@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { Diagram } from './diagram.jsx';
 import { CHAPTERS, PARTS, PARTS_EN, chapterIn } from './content/index.js';
@@ -12,7 +13,7 @@ const Board = dynamic(() => { window.EXCALIDRAW_ASSET_PATH = '/excal/'; return i
 const href = (n) => `/capitulo/${n}`;
 function useMounted() { const [m, setM] = useState(false); useEffect(() => setM(true), []); return m; }
 
-function LangSwitch() {
+export function LangSwitch() {
   const { lang, setLang, t } = useLang();
   return (
     <div className="lang" role="group" aria-label={t.langName}>
@@ -52,7 +53,7 @@ function Topbar({ cur }) {
     <>
       <header className="topbar">
         <button className="menu-btn" onClick={() => setOpen(!open)} aria-label={t.chapters}>☰</button>
-        <Link className="logo" href="/">✏️ <b>DDIA</b> <span>{t.edition}</span></Link>
+        <Link className="logo" href="/">✏️ <b>ddia-v2-notes</b></Link>
         <div className="tb-right">
           {cur ? <span className="cur">{t.chap} {cur}</span> : null}
           <AuthButton />
@@ -261,6 +262,15 @@ function Chapter({ c: c0 }) {
   );
 }
 
+function Gate({ ch }) {
+  const { user, ready } = useAuth();
+  const router = useRouter();
+  const blocked = authEnabled && (!ready || !user);
+  useEffect(() => { if (authEnabled && ready && !user) router.replace('/login'); }, [ready, user, router]);
+  if (blocked) return <div className="login-wait">✏️</div>;
+  return !ch ? <Home /> : <Chapter c={CHAPTERS[ch - 1]} />;
+}
+
 export function App({ ch }) {
-  return <LangProvider><AuthProvider>{!ch ? <Home /> : <Chapter c={CHAPTERS[ch - 1]} />}</AuthProvider></LangProvider>;
+  return <LangProvider><AuthProvider><Gate ch={ch} /></AuthProvider></LangProvider>;
 }

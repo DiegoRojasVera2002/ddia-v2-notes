@@ -1,5 +1,5 @@
 {
-  "name": "ddia-excalidraw",
+  "name": "ddia-v2-notes",
   "private": true,
   "scripts": {
     "dev": "next dev",

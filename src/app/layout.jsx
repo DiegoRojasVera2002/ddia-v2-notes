@@ -1,7 +1,7 @@
 import '../style.css';
 
 export const metadata = {
-  title: 'DDIA · Diseño de Aplicaciones Intensivas en Datos',
+  title: 'ddia-v2-notes · Designing Data-Intensive Applications',
   description: 'Resumen ilustrado, quiz y system design de cada capítulo de DDIA (2ª edición).',
   icons: { icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">✏️</text></svg>' },
 };

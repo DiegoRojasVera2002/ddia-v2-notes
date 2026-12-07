@@ -138,3 +138,17 @@ body.side-mini .side-title { text-align: center; border-top: 2px dashed #bbb; ma
 .gbtn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; } .gbtn .g { font-family: Arial, sans-serif; font-weight: 700; color: #fff; background: #4285f4; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; }
 .who { display: flex; align-items: center; gap: 8px; } .who img, .who .av { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); object-fit: cover; display: grid; place-items: center; background: var(--p); font-size: 15px; } .who .nm { font-size: 16px; }
 @media (max-width: 700px) { .who .nm, .cur { display: none; } }
+
+.login-page { min-height: 100dvh; display: grid; place-items: center; padding: 24px; position: relative; }
+.login-lang { position: fixed; top: 16px; right: 20px; }
+.login-card { max-width: 480px; width: 100%; text-align: center; padding: 32px 32px 26px; transform: rotate(-.6deg); }
+.login-logo { font-size: 24px; margin-bottom: 6px; } .login-card h1 { font-size: 34px; margin: 6px 0 10px; line-height: 1.1; }
+.login-sub { color: var(--muted); font-size: 19px; margin: 0 0 18px; line-height: 1.35; }
+.login-feats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 22px; }
+.login-feats span { border: 2px solid var(--ink); border-radius: var(--hand); padding: 2px 12px; font-size: 16px; }
+.login-go { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; padding: 10px 26px; background: var(--y); }
+.login-go:hover { transform: translate(-1px,-1px); box-shadow: 4px 5px 0 var(--ink); } .login-go:disabled { opacity: .6; cursor: wait; }
+.login-go .g { font-family: Arial, sans-serif; font-weight: 700; color: #fff; background: #4285f4; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 16px; }
+.login-note { color: var(--muted); font-size: 15px; margin: 16px 0 0; }
+.login-wait { min-height: 100dvh; display: grid; place-items: center; font-size: 48px; }
+@media (min-width: 1000px) { .login-page, .login-wait { margin-left: calc(-1 * var(--sw)); } .login-lang { right: calc(20px - 0px); } }
