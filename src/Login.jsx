@@ -5,6 +5,7 @@ import { LangProvider, useLang } from './i18n.jsx';
 import { AuthProvider, useAuth } from './auth.jsx';
 import { authEnabled } from './lib/supabase.js';
 import { LangSwitch } from './App.jsx';
+import { ThemeSwitch } from './theme.jsx';
 
 const COPY = {
   es: { title: 'Entra para estudiar', sub: 'Resumen ilustrado, quiz y pizarra de system design de cada capítulo. Tu progreso se guarda en tu cuenta y te sigue a cualquier dispositivo.', go: 'Continuar con Google', f: ['14 capítulos', 'Quiz con progreso', 'Pizarra que se guarda sola'], note: 'Solo usamos tu nombre, correo y foto para identificarte.', off: 'El login no está configurado en este entorno.' },
@@ -20,7 +21,7 @@ function Inner() {
   const colors = ['var(--b)', 'var(--g)', 'var(--y)'];
   return (
     <div className="login-page">
-      <div className="login-lang"><LangSwitch /></div>
+      <div className="login-lang"><ThemeSwitch /><LangSwitch /></div>
       <div className="card login-card">
         <div className="login-logo">✏️ <b>ddia-v2-notes</b></div>
         <h1>{c.title}</h1>

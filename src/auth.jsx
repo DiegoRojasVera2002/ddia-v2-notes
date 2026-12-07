@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase, authEnabled } from './lib/supabase.js';
+import { pullAllNotebook } from './notebook.jsx';
 
 const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -52,6 +53,7 @@ export function AuthProvider({ children }) {
       if (best !== (rem?.best ?? -1)) rows.push({ user_id: u.id, chapter: n, best, last: loc?.last ?? rem?.last ?? 0, updated_at: new Date().toISOString() });
     }
     if (rows.length) await sb.from('quiz_scores').upsert(rows);
+    await pullAllNotebook(u).catch(() => {});
     setVersion(v => v + 1);
   }, []);
 

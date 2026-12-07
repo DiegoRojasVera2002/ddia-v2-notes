@@ -8,6 +8,8 @@ import { CHAPTERS, PARTS, PARTS_EN, chapterIn } from './content/index.js';
 import { LangProvider, useLang } from './i18n.jsx';
 import { AuthProvider, useAuth, scoreOf, saveScore } from './auth.jsx';
 import { authEnabled } from './lib/supabase.js';
+import { NotebookProvider, Editable, Note, NotebookFab, noteCount } from './notebook.jsx';
+import { ThemeSwitch, useTheme } from './theme.jsx';
 
 const Board = dynamic(() => { window.EXCALIDRAW_ASSET_PATH = '/excal/'; return import('./Board.jsx'); }, { ssr: false, loading: () => <div className="loading">…</div> });
 const href = (n) => `/capitulo/${n}`;
@@ -57,6 +59,7 @@ function Topbar({ cur }) {
         <div className="tb-right">
           {cur ? <span className="cur">{t.chap} {cur}</span> : null}
           <AuthButton />
+          <ThemeSwitch />
           <LangSwitch />
         </div>
       </header>
@@ -110,6 +113,7 @@ function Home() {
                   <Link key={c.n} href={href(c.n)} className={'tile c-' + c.c}>
                     <span className="tn">{c.n}</span>
                     <span className="tt"><b>{c.title}</b><small>{c.tagline}</small></span>
+                    {m && noteCount(c.n) > 0 ? <span className="tnotes" title={t.nbMine}>📝 {noteCount(c.n)}</span> : null}
                     {s ? <span className={'ts' + (s.best >= 4 ? ' ok' : '')}>{s.best >= 4 ? '✓ ' : ''}{t.quizBadge(s.best)}</span> : null}
                   </Link>
                 );
@@ -162,6 +166,7 @@ const SHAPES = [['db', '🗄️', 'g'], ['server', '🖥️', 'b'], ['cache', '�
 
 function Design({ c }) {
   const { lang, t } = useLang();
+  const { theme } = useTheme();
   const { user } = useAuth();
   const d = c.design; const [open, setOpen] = useState(false); const [hint, setHint] = useState(0); const [sol, setSol] = useState(false); const [full, setFull] = useState(false);
   const ref = useRef(); const api = useRef(); const shell = useRef(); const [seen, setSeen] = useState(false); const [active, setActive] = useState(false); const [pick, setPick] = useState(false);
@@ -172,7 +177,7 @@ function Design({ c }) {
     <div ref={ref}>
       <div className="card brief">
         <h3>{d.title}</h3>
-        <p>{d.brief}</p>
+        <Editable as="p" k="db" text={d.brief} />
         <div className="two">
           <div><h5>{t.requirements}</h5><ul>{d.reqs.map((r, i) => <li key={i}>{r}</li>)}</ul></div>
           <div><h5>{t.hints} {hint > 0 && <small>({hint}/{d.hints.length})</small>}</h5>
@@ -181,6 +186,7 @@ function Design({ c }) {
           </div>
         </div>
       </div>
+      <Note k="design" />
       <div ref={shell} className={'board-shell' + (full ? ' full' : '')}>
         <div className="board-bar">
           <span className="bt">🖍️<span className="bt-txt"> {t.board.replace('🖍️ ', '')}{active ? t.active : ''}</span></span>
@@ -210,7 +216,7 @@ function Design({ c }) {
             </div>
           </div>
         )}
-        <div className="board">{!active && !full && <div className="veil" onClick={() => setActive(true)}><span>{t.veil}</span></div>}{seen ? <Board id={c.n} title={d.title} titles={{ es: CHAPTERS[c.n - 1].design.title, en: chapterIn(CHAPTERS[c.n - 1], 'en').design.title }} apiRef={api} lang={lang} user={user} /> : <div className="loading">{t.boardIdle}</div>}</div>
+        <div className="board">{!active && !full && <div className="veil" onClick={() => setActive(true)}><span>{t.veil}</span></div>}{seen ? <Board id={c.n} title={d.title} titles={{ es: CHAPTERS[c.n - 1].design.title, en: chapterIn(CHAPTERS[c.n - 1], 'en').design.title }} apiRef={api} lang={lang} user={user} theme={theme || 'light'} /> : <div className="loading">{t.boardIdle}</div>}</div>
       </div>
       <div className="sol">
         <button className="btn" onClick={() => setSol(!sol)}>{sol ? t.hideSol : t.showSol} {sol ? '' : t.tryFirst}</button>
@@ -242,7 +248,8 @@ function Chapter({ c: c0 }) {
 
         <section className="tldr card">
           <h3>{t.quick}</h3>
-          <ul>{c.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          <ul>{c.takeaways.map((x, i) => <li key={i}><Editable k={'tk' + i} text={x} /></li>)}</ul>
+          <Note k="tldr" />
         </section>
 
         <section id="conceptos">
@@ -251,30 +258,33 @@ function Chapter({ c: c0 }) {
             <article key={i} className={'concept' + (i % 2 ? ' flip' : '')}>
               <div className="ctext">
                 <div className="cnum">{i + 1}</div>
-                <h3>{k.t}</h3>
-                <p>{k.p}</p>
-                <div className="simple"><b>{t.simple}</b> {k.s}</div>
+                <Editable as="h3" k={'c' + i + 't'} text={k.t} />
+                <Editable as="p" k={'c' + i + 'p'} text={k.p} />
+                <div className="simple"><b>{t.simple}</b> <Editable k={'c' + i + 's'} text={k.s} /></div>
+                <Note k={'c' + i} />
               </div>
               <div className="card cdia"><Diagram spec={k.d} caption={k.cap} /></div>
             </article>
           ))}
         </section>
 
-        <section id="quiz"><h2 className="squiggle">{t.quiz}</h2><Quiz key={c.n + lang} n={c.n} items={c.quiz} /></section>
+        <section id="quiz"><h2 className="squiggle">{t.quiz}</h2><Quiz key={c.n + lang} n={c.n} items={c.quiz} /><Note k="quiz" /></section>
         <section id="design"><h2 className="squiggle">{t.design}</h2><Design c={c} /></section>
         <section id="proyecto">
           <h2 className="squiggle">{t.real}</h2>
           <div className="card project">
-            <h3>{c.project.title}</h3>
-            <p>{c.project.p}</p>
+            <Editable as="h3" k="pt" text={c.project.title} />
+            <Editable as="p" k="pp" text={c.project.p} />
             <div className="tags">{c.project.stack.map(s => <span key={s}>{s}</span>)}</div>
           </div>
+          <Note k="project" />
         </section>
         <div className="pager">
           {prev ? <Link className="btn" href={href(prev.n)}>← {prev.n}. {prev.title}</Link> : <span />}
           {next ? <Link className="btn solid" href={href(next.n)}>{next.n}. {next.title} →</Link> : <Link className="btn solid" href="/">{t.backHome}</Link>}
         </div>
       </main>
+      <NotebookFab />
     </>
   );
 }
@@ -285,7 +295,7 @@ function Gate({ ch }) {
   const blocked = authEnabled && (!ready || !user);
   useEffect(() => { if (authEnabled && ready && !user) router.replace('/login'); }, [ready, user, router]);
   if (blocked) return <div className="login-wait">✏️</div>;
-  return !ch ? <Home /> : <Chapter c={CHAPTERS[ch - 1]} />;
+  return !ch ? <Home /> : <NotebookProvider n={ch}><Chapter c={CHAPTERS[ch - 1]} /></NotebookProvider>;
 }
 
 export function App({ ch }) {

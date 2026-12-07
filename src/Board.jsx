@@ -109,7 +109,7 @@ function bounds(els) {
 }
 const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
 
-export default function Board({ id, title, titles, apiRef, lang = 'es', user = null }) {
+export default function Board({ id, title, titles, apiRef, lang = 'es', user = null, theme = 'light' }) {
   const key = `ddia-board-${id}`;
   const timer = useRef();
   const cloud = useRef();
@@ -224,7 +224,7 @@ export default function Board({ id, title, titles, apiRef, lang = 'es', user = n
       apiRef.current = api;
       // En pantallas chicas, encuadra el contenido para que no quede cortado.
       if (typeof window !== 'undefined' && wrap.current && wrap.current.clientWidth < 700) setTimeout(() => { try { api.scrollToContent(api.getSceneElements(), { fitToViewport: true, viewportZoomFactor: 0.85 }); } catch {} }, 350);
-    }} initialData={{ ...initial, libraryItems: libraryFor(lang) }} onChange={onChange} langCode={lang === 'en' ? 'en' : 'es-ES'} UIOptions={{ canvasActions: { loadScene: true, saveToActiveFile: false } }} />
+    }} initialData={{ ...initial, libraryItems: libraryFor(lang) }} onChange={onChange} langCode={lang === 'en' ? 'en' : 'es-ES'} theme={theme} UIOptions={{ canvasActions: { loadScene: true, saveToActiveFile: false } }} />
     </div>
   );
 }
