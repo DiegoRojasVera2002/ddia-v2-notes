@@ -95,23 +95,22 @@ function Home() {
       <main className="wrap">
         <section className="home-hero min">
           <div className="kicker">Martin Kleppmann & Chris Riccomini</div>
-          <h1>Designing Data-Intensive Applications</h1>
+          <h1>Designing <mark>Data-Intensive</mark> Applications</h1>
           <p className="sub">{t.heroSub((x) => <u>{x}</u>)}</p>
-          <div className="progress"><div className="bar"><i style={{ width: (done / 14) * 100 + '%' }} /></div><span>{t.mastered(done)}</span></div>
+          <div className="dots">{CHAPTERS.map(c0 => <i key={c0.n} className={'c-' + c0.c + (m && scoreOf(c0.n)?.best >= 4 ? ' on' : '')} />)}<span>{t.mastered(done)}</span></div>
         </section>
         {parts.map((p, pi) => (
-          <section key={pi} className="part min">
-            <h2 className="squiggle">{p.name}</h2><p className="muted">{p.desc}</p>
-            <div className="rows">
+          <section key={pi} className={'part min c-' + ['b', 'p', 'g'][pi]}>
+            <h2><span className="pill">{['I', 'II', 'III'][pi]}</span>{p.name.replace(/^(Parte|Part) [IVX]+ · /, '')}</h2><p className="muted">{p.desc}</p>
+            <div className="tiles">
               {CHAPTERS.filter(c0 => c0.part === pi).map(c0 => {
                 const c = chapterIn(c0, lang);
                 const s = m ? scoreOf(c.n) : null;
                 return (
-                  <Link key={c.n} href={href(c.n)} className="row">
-                    <span className="rn">{c.n}</span>
-                    <span className="rt"><b>{c.title}</b><small>{c.tagline}</small></span>
-                    <span className={'rs' + (s?.best >= 4 ? ' ok' : '')}>{s ? t.quizBadge(s.best) : ''}</span>
-                    <span className="ra">→</span>
+                  <Link key={c.n} href={href(c.n)} className={'tile c-' + c.c}>
+                    <span className="tn">{c.n}</span>
+                    <span className="tt"><b>{c.title}</b><small>{c.tagline}</small></span>
+                    {s ? <span className={'ts' + (s.best >= 4 ? ' ok' : '')}>{s.best >= 4 ? '✓ ' : ''}{t.quizBadge(s.best)}</span> : null}
                   </Link>
                 );
               })}
