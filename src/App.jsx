@@ -10,6 +10,7 @@ import { AuthProvider, useAuth, scoreOf, saveScore } from './auth.jsx';
 import { authEnabled } from './lib/supabase.js';
 import { NotebookProvider, Editable, Note, NotebookFab, noteCount } from './notebook.jsx';
 import { ThemeSwitch, useTheme } from './theme.jsx';
+import { FeedbackModal, FeedbackTrigger } from './Feedback.jsx';
 
 const Board = dynamic(() => { window.EXCALIDRAW_ASSET_PATH = '/excal/'; return import('./Board.jsx'); }, { ssr: false, loading: () => <div className="loading">…</div> });
 const href = (n) => `/capitulo/${n}`;
@@ -81,7 +82,9 @@ function Topbar({ cur }) {
             ))}
           </div>
         ))}
+        <div className="side-foot"><FeedbackTrigger className="side-fb" /></div>
       </aside>
+      <FeedbackModal />
     </>
   );
 }
@@ -121,7 +124,7 @@ function Home() {
             </div>
           </section>
         ))}
-        <footer className="foot">{t.foot}</footer>
+        <footer className="foot">{t.foot}<div className="foot-fb"><FeedbackTrigger className="btn small" /></div></footer>
       </main>
     </>
   );

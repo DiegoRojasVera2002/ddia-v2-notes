@@ -16,7 +16,7 @@ function Inner() {
   const { lang } = useLang();
   const { user, ready, signIn } = useAuth();
   const router = useRouter();
-  const c = COPY[lang] || COPY.es;
+  const c = COPY[lang] || COPY.en;
   useEffect(() => { if (!authEnabled || user) router.replace('/'); }, [user, router]);
   const colors = ['var(--b)', 'var(--g)', 'var(--y)'];
   return (

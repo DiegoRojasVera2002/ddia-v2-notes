@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 
 // Se ejecuta antes de pintar (en <head>) para que no parpadee el tema.
-export const THEME_BOOT = "try{var t=localStorage.getItem('ddia-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}";
+export const THEME_BOOT = "try{var t=localStorage.getItem('ddia-theme');if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}";
 
 export function useTheme() {
   const [theme, setTheme] = useState(null);
