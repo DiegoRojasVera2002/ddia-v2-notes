@@ -51,6 +51,22 @@ function Topbar({ cur }) {
   const [mini, setMini] = useState(false);
   useEffect(() => { setMini(localStorage.getItem('ddia-side-mini') === '1'); }, []);
   useEffect(() => { document.body.classList.toggle('side-mini', mini); }, [mini]);
+  // El menú se vuelve a montar en cada página: guarda y restaura su scroll,
+  // y se asegura de que el capítulo actual quede a la vista.
+  const sideRef = useRef(null);
+  useEffect(() => {
+    const el = sideRef.current; if (!el) return;
+    const saved = Number(sessionStorage.getItem('ddia-side-scroll'));
+    if (saved) el.scrollTop = saved;
+    const on = el.querySelector('.side-item.on');
+    if (on) {
+      const top = on.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop, bottom = top + on.offsetHeight;
+      if (top < el.scrollTop + 8 || bottom > el.scrollTop + el.clientHeight - 8) el.scrollTop = Math.max(0, top - el.clientHeight / 2 + on.offsetHeight / 2);
+    }
+    const save = () => sessionStorage.setItem('ddia-side-scroll', String(el.scrollTop));
+    el.addEventListener('scroll', save, { passive: true });
+    return () => el.removeEventListener('scroll', save);
+  }, [cur]);
   const toggle = () => { const v = !mini; setMini(v); localStorage.setItem('ddia-side-mini', v ? '1' : '0'); };
   return (
     <>
@@ -65,7 +81,7 @@ function Topbar({ cur }) {
         </div>
       </header>
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
-      <aside className={'side' + (open ? ' open' : '')}>
+      <aside ref={sideRef} className={'side' + (open ? ' open' : '')}>
         <div className="side-top">
           <Link className={'side-home' + (!cur ? ' on' : '')} href="/" title={t.home}>🏠<span className="lbl"> {t.home}</span></Link>
           <button className="side-toggle" onClick={toggle} title={mini ? t.expand : t.collapse} aria-label={t.toggleAria}>{mini ? '»' : '«'}</button>
