@@ -1,0 +1,18 @@
+import '../style.css';
+
+export const metadata = {
+  title: 'DDIA · Diseño de Aplicaciones Intensivas en Datos',
+  description: 'Resumen ilustrado, quiz y system design de cada capítulo de DDIA (2ª edición).',
+  icons: { icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">✏️</text></svg>' },
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="es">
+      <head>
+        <link rel="preload" href="/fonts/excalifont.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

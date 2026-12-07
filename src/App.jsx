@@ -1,0 +1,266 @@
+'use client';
+import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { Diagram } from './diagram.jsx';
+import { CHAPTERS, PARTS, PARTS_EN, chapterIn } from './content/index.js';
+import { LangProvider, useLang } from './i18n.jsx';
+import { AuthProvider, useAuth, scoreOf, saveScore } from './auth.jsx';
+import { authEnabled } from './lib/supabase.js';
+
+const Board = dynamic(() => { window.EXCALIDRAW_ASSET_PATH = '/excal/'; return import('./Board.jsx'); }, { ssr: false, loading: () => <div className="loading">…</div> });
+const href = (n) => `/capitulo/${n}`;
+function useMounted() { const [m, setM] = useState(false); useEffect(() => setM(true), []); return m; }
+
+function LangSwitch() {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div className="lang" role="group" aria-label={t.langName}>
+      <button className={lang === 'es' ? 'on' : ''} onClick={() => setLang('es')}>ES</button>
+      <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
+    </div>
+  );
+}
+
+function AuthButton() {
+  const { user, ready, signIn, signOut } = useAuth();
+  const { t } = useLang();
+  if (!authEnabled || !ready) return null;
+  if (!user) return <button className="btn small gbtn" onClick={signIn}><span className="g">G</span> {t.signIn}</button>;
+  const name = user.user_metadata?.full_name || user.email || '';
+  const pic = user.user_metadata?.avatar_url;
+  return (
+    <div className="who" title={user.email}>
+      {pic ? <img src={pic} alt="" referrerPolicy="no-referrer" /> : <span className="av">{name.slice(0, 1).toUpperCase()}</span>}
+      <span className="nm">{name.split(' ')[0]}</span>
+      <button className="btn small" onClick={signOut}>{t.signOut}</button>
+    </div>
+  );
+}
+
+function Topbar({ cur }) {
+  const { lang, t } = useLang();
+  useAuth();
+  const parts = lang === 'en' ? PARTS_EN : PARTS;
+  const [open, setOpen] = useState(false);
+  const m = useMounted();
+  const [mini, setMini] = useState(false);
+  useEffect(() => { setMini(localStorage.getItem('ddia-side-mini') === '1'); }, []);
+  useEffect(() => { document.body.classList.toggle('side-mini', mini); }, [mini]);
+  const toggle = () => { const v = !mini; setMini(v); localStorage.setItem('ddia-side-mini', v ? '1' : '0'); };
+  return (
+    <>
+      <header className="topbar">
+        <button className="menu-btn" onClick={() => setOpen(!open)} aria-label={t.chapters}>☰</button>
+        <Link className="logo" href="/">✏️ <b>DDIA</b> <span>{t.edition}</span></Link>
+        <div className="tb-right">
+          {cur ? <span className="cur">{t.chap} {cur}</span> : null}
+          <AuthButton />
+          <LangSwitch />
+        </div>
+      </header>
+      {open && <div className="scrim" onClick={() => setOpen(false)} />}
+      <aside className={'side' + (open ? ' open' : '')}>
+        <div className="side-top">
+          <Link className={'side-home' + (!cur ? ' on' : '')} href="/" title={t.home}>🏠<span className="lbl"> {t.home}</span></Link>
+          <button className="side-toggle" onClick={toggle} title={mini ? t.expand : t.collapse} aria-label={t.toggleAria}>{mini ? '»' : '«'}</button>
+        </div>
+        {parts.map((p, pi) => (
+          <div key={pi} className="side-part">
+            <div className="side-title" title={t.partShort[pi]}><span className="lbl">{t.partShort[pi]}</span><span className="dots">{pi + 1 === 1 ? 'I' : pi + 1 === 2 ? 'II' : 'III'}</span></div>
+            {CHAPTERS.filter(c => c.part === pi).map(c => (
+              <Link key={c.n} href={href(c.n)} className={'side-item c-' + c.c + (c.n === cur ? ' on' : '')} title={t.short[c.n - 1]}>
+                <span className="sn">{c.n}</span>
+                <span className="st">{t.short[c.n - 1]}</span>
+                {m && scoreOf(c.n)?.best >= 4 && <span className="ck">✓</span>}
+              </Link>
+            ))}
+          </div>
+        ))}
+      </aside>
+    </>
+  );
+}
+
+function Home() {
+  const { lang, t } = useLang();
+  useAuth();
+  const parts = lang === 'en' ? PARTS_EN : PARTS;
+  const m = useMounted();
+  const done = m ? CHAPTERS.filter(c => scoreOf(c.n)?.best >= 4).length : 0;
+  return (
+    <>
+      <Topbar />
+      <main className="wrap">
+        <section className="home-hero">
+          <div className="kicker">Martin Kleppmann & Chris Riccomini</div>
+          <h1>Designing Data-Intensive Applications</h1>
+          <p className="sub">{t.heroSub((x) => <u>{x}</u>)}</p>
+          <div className="progress"><div className="bar"><i style={{ width: (done / 14) * 100 + '%' }} /></div><span>{t.mastered(done)}</span></div>
+        </section>
+        {parts.map((p, pi) => (
+          <section key={pi} className="part">
+            <h2 className="squiggle">{p.name}</h2><p className="muted">{p.desc}</p>
+            <div className="grid">
+              {CHAPTERS.filter(c0 => c0.part === pi).map(c0 => {
+                const c = chapterIn(c0, lang);
+                const s = m ? scoreOf(c.n) : null;
+                return (
+                  <Link key={c.n} href={href(c.n)} className={'card chap c-' + c.c}>
+                    <div className="num">{c.n}</div>
+                    <div className="emo">{c.emoji}</div>
+                    <h3>{c.title}</h3>
+                    <p>{c.tagline}</p>
+                    <div className="meta">{s ? <span className="badge ok">{t.quizBadge(s.best)}</span> : <span className="badge">{t.untried}</span>}<span className="go">{t.enter}</span></div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+        <footer className="foot">{t.foot}</footer>
+      </main>
+    </>
+  );
+}
+
+function Quiz({ n, items }) {
+  const { t } = useLang();
+  const { user } = useAuth();
+  const [ans, setAns] = useState({});
+  const done = Object.keys(ans).length === items.length;
+  const score = items.filter((q, i) => ans[i] === q.a).length;
+  useEffect(() => {
+    if (done) { const prev = scoreOf(n)?.best || 0; saveScore(user, n, Math.max(prev, score), score); }
+  }, [done]);
+  return (
+    <div className="quiz">
+      {items.map((q, i) => (
+        <div key={i} className="card q">
+          <div className="qn">{t.question} {i + 1}</div>
+          <h4>{q.q}</h4>
+          <div className="opts">
+            {q.o.map((o, j) => {
+              const sel = ans[i] !== undefined; const cls = sel ? (j === q.a ? 'right' : ans[i] === j ? 'wrong' : 'dim') : '';
+              return <button key={j} className={'opt ' + cls} disabled={sel} onClick={() => setAns({ ...ans, [i]: j })}><span className="ltr">{'ABCD'[j]}</span>{o}</button>;
+            })}
+          </div>
+          {ans[i] !== undefined && <div className={'why ' + (ans[i] === q.a ? 'ok' : 'no')}><b>{ans[i] === q.a ? t.right : t.wrong}</b>{q.why}</div>}
+        </div>
+      ))}
+      {done && (
+        <div className="card result">
+          <div className="big">{score}/{items.length}</div>
+          <p>{score === items.length ? t.perfect : score >= 4 ? t.good : t.retryMsg}</p>
+          <button className="btn" onClick={() => setAns({})}>{t.retry}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Design({ c }) {
+  const { lang, t } = useLang();
+  const { user } = useAuth();
+  const d = c.design; const [open, setOpen] = useState(false); const [hint, setHint] = useState(0); const [sol, setSol] = useState(false); const [full, setFull] = useState(false);
+  const ref = useRef(); const api = useRef(); const shell = useRef(); const [seen, setSeen] = useState(false); const [active, setActive] = useState(false);
+  useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '400px' }); io.observe(ref.current); return () => io.disconnect(); }, []);
+  useEffect(() => { if (!active) return; const out = (e) => { if (shell.current && !shell.current.contains(e.target)) setActive(false); }; document.addEventListener('mousedown', out); return () => document.removeEventListener('mousedown', out); }, [active]);
+  useEffect(() => { document.body.style.overflow = full ? 'hidden' : ''; const k = (e) => e.key === 'Escape' && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [full]);
+  return (
+    <div ref={ref}>
+      <div className="card brief">
+        <h3>{d.title}</h3>
+        <p>{d.brief}</p>
+        <div className="two">
+          <div><h5>{t.requirements}</h5><ul>{d.reqs.map((r, i) => <li key={i}>{r}</li>)}</ul></div>
+          <div><h5>{t.hints} {hint > 0 && <small>({hint}/{d.hints.length})</small>}</h5>
+            <ul>{d.hints.slice(0, hint).map((r, i) => <li key={i}>{r}</li>)}</ul>
+            {hint < d.hints.length && <button className="btn small" onClick={() => setHint(hint + 1)}>{t.hintBtn}</button>}
+          </div>
+        </div>
+      </div>
+      <div ref={shell} className={'board-shell' + (full ? ' full' : '')}>
+        <div className="board-bar">
+          <span>{t.board}{active ? t.active : ''}</span>
+          <span className="sp" />
+          <span className="shapes" title={t.shapesHint}>
+            {[['db', '🗄️'], ['server', '🖥️'], ['cache', '⚡'], ['queue', '📨'], ['lb', '🔀'], ['user', '👤']].map(([k, e]) => (
+              <button key={k} className="btn small" onClick={() => { setActive(true); api.current?.insertShape?.(k); }} title={t.shapeNames[k]}>{e} {t.shapeNames[k]}</button>
+            ))}
+          </span>
+          <button className="btn small" onClick={() => api.current?.resetScene()}>{t.clear}</button>
+          <button className="btn small" onClick={() => setFull(!full)}>{full ? t.exitFull : t.full}</button>
+        </div>
+        <div className="board">{!active && !full && <div className="veil" onClick={() => setActive(true)}><span>{t.veil}</span></div>}{seen ? <Board id={c.n} title={d.title} apiRef={api} lang={lang} user={user} /> : <div className="loading">{t.boardIdle}</div>}</div>
+      </div>
+      <div className="sol">
+        <button className="btn" onClick={() => setSol(!sol)}>{sol ? t.hideSol : t.showSol} {sol ? '' : t.tryFirst}</button>
+        {sol && <div className="card solution"><Diagram spec={d.sol.d} caption={t.solCap} /><ul>{d.sol.text.map((t, i) => <li key={i}>{t}</li>)}</ul></div>}
+      </div>
+    </div>
+  );
+}
+
+function Chapter({ c: c0 }) {
+  const { lang, t } = useLang();
+  const c = chapterIn(c0, lang);
+  const parts = lang === 'en' ? PARTS_EN : PARTS;
+  const prev0 = CHAPTERS[c.n - 2], next0 = CHAPTERS[c.n];
+  const prev = prev0 && chapterIn(prev0, lang), next = next0 && chapterIn(next0, lang);
+  return (
+    <>
+      <Topbar cur={c.n} />
+      <main className={'wrap c-' + c.c}>
+        <section className="hero">
+          <div className="bignum">{c.n}</div>
+          <div>
+            <div className="kicker">{parts[c.part].name} · {t.chapterWord} {c.n}</div>
+            <h1>{c.title}</h1>
+            <p className="sub">{c.tagline}</p>
+          </div>
+        </section>
+        <nav className="jump"><a href="#conceptos">{t.nav[0]}</a><a href="#quiz">{t.nav[1]}</a><a href="#design">{t.nav[2]}</a><a href="#proyecto">{t.nav[3]}</a></nav>
+
+        <section className="tldr card">
+          <h3>{t.quick}</h3>
+          <ul>{c.takeaways.map((t, i) => <li key={i}>{t}</li>)}</ul>
+        </section>
+
+        <section id="conceptos">
+          <h2 className="squiggle">{t.concepts}</h2>
+          {c.concepts.map((k, i) => (
+            <article key={i} className={'concept' + (i % 2 ? ' flip' : '')}>
+              <div className="ctext">
+                <div className="cnum">{i + 1}</div>
+                <h3>{k.t}</h3>
+                <p>{k.p}</p>
+                <div className="simple"><b>{t.simple}</b> {k.s}</div>
+              </div>
+              <div className="card cdia"><Diagram spec={k.d} caption={k.cap} /></div>
+            </article>
+          ))}
+        </section>
+
+        <section id="quiz"><h2 className="squiggle">{t.quiz}</h2><Quiz key={c.n + lang} n={c.n} items={c.quiz} /></section>
+        <section id="design"><h2 className="squiggle">{t.design}</h2><Design c={c} /></section>
+        <section id="proyecto">
+          <h2 className="squiggle">{t.real}</h2>
+          <div className="card project">
+            <h3>{c.project.title}</h3>
+            <p>{c.project.p}</p>
+            <div className="tags">{c.project.stack.map(s => <span key={s}>{s}</span>)}</div>
+          </div>
+        </section>
+        <div className="pager">
+          {prev ? <Link className="btn" href={href(prev.n)}>← {prev.n}. {prev.title}</Link> : <span />}
+          {next ? <Link className="btn solid" href={href(next.n)}>{next.n}. {next.title} →</Link> : <Link className="btn solid" href="/">{t.backHome}</Link>}
+        </div>
+      </main>
+    </>
+  );
+}
+
+export function App({ ch }) {
+  return <LangProvider><AuthProvider>{!ch ? <Home /> : <Chapter c={CHAPTERS[ch - 1]} />}</AuthProvider></LangProvider>;
+}
