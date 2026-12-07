@@ -211,7 +211,6 @@ html { -webkit-text-size-adjust: 100%; } img, svg { max-width: 100%; }
   .jump { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .jump a { text-align: center; padding: 6px 8px; font-size: 16px; }
   .board-bar { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 8px 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .board-bar::-webkit-scrollbar { display: none; } .board-bar > *, .shapes { flex: none; } .shapes { flex-wrap: nowrap; } .board-bar .btn { white-space: nowrap; }
-  .board-bar > :first-child { display: none; }
   .veil span { font-size: 15px; padding: 3px 12px; text-align: center; }
 }
 @media (max-width: 700px) {
@@ -221,3 +220,20 @@ html { -webkit-text-size-adjust: 100%; } img, svg { max-width: 100%; }
 @media (max-width: 900px) { .concept { grid-template-columns: minmax(0, 1fr); } .concept > *, .ctext, .cdia { min-width: 0; max-width: 100%; } }
 @media (max-width: 700px) { .cdia .diagram, figure.diagram { max-width: 100%; overflow-x: auto; } }
 @media (max-width: 700px) { .diagram figcaption { position: sticky; left: 0; } .diagram figcaption::after { content: "  ↔"; color: var(--ks); } }
+
+/* Barra de pizarra + selector de figuras */
+.fig-btn { display: none; } .bt { white-space: nowrap; }
+@media (max-width: 700px) {
+  .shapes, .ib-txt, .bt-txt { display: none !important; } .fig-btn { display: inline-block; background: var(--y); font-size: 16px; }
+  .board-bar { overflow: visible; } .ib { font-size: 17px; padding: 2px 10px; } .bt { font-size: 20px; }
+}
+.sheet-bg { position: fixed; inset: 0; z-index: 1200; background: rgba(30,30,30,.28); display: flex; align-items: flex-end; justify-content: center; animation: fadeIn .15s; }
+.sheet { width: 100%; max-width: 520px; background: var(--paper); border: 2.5px solid var(--ink); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 0 var(--ink); animation: sheetUp .22s cubic-bezier(.2,.9,.3,1.1); }
+.sheet-grab { width: 44px; height: 5px; border-radius: 3px; background: #cfc8b2; margin: 2px auto 10px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; } .sheet-head b { font-weight: 400; font-size: 22px; }
+.sheet-x { font: inherit; font-size: 18px; width: 34px; height: 34px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; cursor: pointer; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sheet-tile { font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 10px; background: color-mix(in srgb, var(--c) 40%, #fffdf5); border: 2px solid color-mix(in srgb, var(--cs) 70%, var(--ink)); border-radius: var(--hand); transition: transform .1s; }
+.sheet-tile:active { transform: scale(.95); background: var(--c); } .st-e { font-size: 30px; line-height: 1; } .st-n { font-size: 15px; text-align: center; line-height: 1.1; }
+.sheet-note { color: var(--muted); font-size: 14px; text-align: center; margin: 12px 0 0; }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } } @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

@@ -1,6 +1,6 @@
 'use client';
 import React, { useRef, useMemo, useEffect, useState } from 'react';
-import { Excalidraw, convertToExcalidrawElements } from '@excalidraw/excalidraw';
+import { Excalidraw, convertToExcalidrawElements, restoreElements } from '@excalidraw/excalidraw';
 import '@excalidraw/excalidraw/index.css';
 import { pullBoard, pushBoard } from './auth.jsx';
 
@@ -94,7 +94,22 @@ function libraryFor(lang) {
   return ['db', 'server', 'cache', 'queue', 'lb', 'user'].map(k => ({ id: 'ddia-' + k + '-' + lang, status: 'unpublished', created: Date.now(), name: (LABELS[lang] || LABELS.es)[k], elements: build(k, 0, 0, lang) }));
 }
 
-export default function Board({ id, title, apiRef, lang = 'es', user = null }) {
+const STARTER = { es: 'Tu turno: dibuja la arquitectura', en: 'Your turn: draw the architecture' };
+const TIP = { es: 'Tip: pulsa R (caja), A (flecha), T (texto), D (rombo)', en: 'Tip: press R (box), A (arrow), T (text), D (diamond)' };
+// Pares de textos conocidos [es, en] que se traducen al cambiar de idioma.
+function knownPairs(titles) {
+  const p = [[TIP.es, TIP.en], [STARTER.es + '\n' + (titles?.es || ''), STARTER.en + '\n' + (titles?.en || '')]];
+  for (const k of Object.keys(LABELS.es)) p.push([LABELS.es[k], LABELS.en[k]]);
+  return p;
+}
+function bounds(els) {
+  let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+  for (const e of els) { x1 = Math.min(x1, e.x); y1 = Math.min(y1, e.y); x2 = Math.max(x2, e.x + (e.width || 0)); y2 = Math.max(y2, e.y + (e.height || 0)); }
+  return { x1, y1, x2, y2 };
+}
+const norm = (s) => (s || '').replace(/\s+/g, ' ').trim();
+
+export default function Board({ id, title, titles, apiRef, lang = 'es', user = null }) {
   const key = `ddia-board-${id}`;
   const timer = useRef();
   const cloud = useRef();
@@ -103,8 +118,8 @@ export default function Board({ id, title, apiRef, lang = 'es', user = null }) {
     return {
       elements: convertToExcalidrawElements([
         { type: 'rectangle', x: 80, y: 110, width: 430, height: 100, backgroundColor: '#ffec99', fillStyle: 'solid', strokeColor: '#e67700', roughness: 1, roundness: { type: 3 },
-          label: { text: (lang === 'en' ? 'Your turn: draw the architecture' : 'Tu turno: dibuja la arquitectura') + '\n' + title, fontSize: 20, fontFamily: 5, strokeColor: '#1e1e1e' } },
-        { type: 'text', x: 80, y: 240, text: lang === 'en' ? 'Tip: press R (box), A (arrow), T (text), D (diamond)' : 'Tip: pulsa R (caja), A (flecha), T (texto), D (rombo)', fontSize: 16, fontFamily: 5, strokeColor: '#868e96' },
+          label: { text: (lang === 'en' ? STARTER.en : STARTER.es) + '\n' + title, fontSize: 20, fontFamily: 5, strokeColor: '#1e1e1e' } },
+        { type: 'text', x: 80, y: 240, text: lang === 'en' ? TIP.en : TIP.es, fontSize: 16, fontFamily: 5, strokeColor: '#868e96' },
       ]),
       appState: { viewBackgroundColor: '#fffdf5' },
     };
@@ -137,6 +152,35 @@ export default function Board({ id, title, apiRef, lang = 'es', user = null }) {
     })();
     return () => { off = true; clearTimeout(cloud.current); };
   }, [user?.id, id]);
+  // Al cambiar de idioma, traduce los textos que puso la plataforma (nota inicial, tip y nombres de figuras).
+  const firstLang = useRef(lang);
+  const langRef = useRef(lang); langRef.current = lang;
+  useEffect(() => {
+    if (firstLang.current === lang) return;
+    firstLang.current = lang;
+    const api = apiRef?.current; if (!api) return;
+    const from = lang === 'en' ? 0 : 1, to = 1 - from;
+    const map = new Map(knownPairs(titles).map(p => [norm(p[from]), p[to]]));
+    let changed = false;
+    const els = api.getSceneElements().map(e => {
+      if (e.type !== 'text') return e;
+      const nt = map.get(norm(e.originalText ?? e.text));
+      if (!nt) return e;
+      changed = true;
+      return { ...e, text: nt, originalText: nt, version: e.version + 1, versionNonce: Math.floor(Math.random() * 2 ** 31) };
+    });
+    if (changed) {
+      const before = new Map(api.getSceneElements().map(e => [e.id, e]));
+      const fixed = restoreElements(els, null, { refreshDimensions: true, repairBindings: true }).map(e => {
+        const o = before.get(e.id);
+        // los textos sueltos (nombres bajo las figuras) se mantienen centrados
+        if (e.type === 'text' && !e.containerId && o && o.width !== e.width) return { ...e, x: o.x + (o.width - e.width) / 2 };
+        return e;
+      });
+      api.updateScene({ elements: fixed });
+    }
+    try { api.updateLibrary({ libraryItems: (cur) => [...libraryFor(lang), ...(cur || []).filter(it => !String(it.id).startsWith('ddia-'))], merge: false }); } catch {}
+  }, [lang]);
   const wrap = useRef(null);
   const hover = useRef(false);
   // La barra espaciadora = mover el lienzo (mano). Evita que además haga scroll de la página.
@@ -156,11 +200,26 @@ export default function Board({ id, title, apiRef, lang = 'es', user = null }) {
     <Excalidraw excalidrawAPI={(api) => {
       if (!apiRef) return;
       api.insertShape = (kind) => {
+        const L = langRef.current;
+        const scene = api.getSceneElements().filter(e => !e.isDeleted);
         const st = api.getAppState(); const z = st.zoom.value;
-        const cx = -st.scrollX + (st.width / 2) / z - 100, cy = -st.scrollY + (st.height / 2) / z - 60;
-        api._n = ((api._n || 0) + 1) % 8;
-        const els = build(kind, cx - 330 + (api._n % 4) * 240, cy - 110 + Math.floor(api._n / 4) * 210, lang);
+        const viewL = -st.scrollX, viewT = -st.scrollY, viewW = st.width / z;
+        const pb = bounds(build(kind, 0, 0, L)); const w = pb.x2 - pb.x1;
+        const last = api._last && scene.some(e => e.id === api._last.id) ? api._last : null;
+        let x, y;
+        if (last && last.right + 50 + w <= Math.max(viewL + viewW - 20, last.right + 50 + w)) {
+          // a la derecha de la última figura insertada, mientras quepa en la vista
+          if (last.right + 50 + w <= viewL + viewW - 20) { x = last.right + 50; y = last.top; }
+        }
+        if (x === undefined) {
+          // fila nueva, debajo de todo lo que ya hay: nunca se enciman
+          const b = scene.length ? bounds(scene) : { x1: viewL + 40, y2: viewT };
+          x = Math.max(b.x1, viewL + 24); y = b.y2 + 60;
+        }
+        const els = build(kind, x - pb.x1, y - pb.y1, L);
         api.updateScene({ elements: [...api.getSceneElements(), ...els] });
+        api._last = { id: els[0].id, right: x + w, top: y };
+        try { api.scrollToContent(els, { animate: true, duration: 300 }); } catch {}
       };
       apiRef.current = api;
       // En pantallas chicas, encuadra el contenido para que no quede cortado.

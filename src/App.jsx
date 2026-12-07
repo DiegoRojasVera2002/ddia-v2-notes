@@ -158,11 +158,13 @@ function Quiz({ n, items }) {
   );
 }
 
+const SHAPES = [['db', '🗄️', 'g'], ['server', '🖥️', 'b'], ['cache', '⚡', 'o'], ['queue', '📨', 't'], ['lb', '🔀', 'y'], ['user', '👤', 'k']];
+
 function Design({ c }) {
   const { lang, t } = useLang();
   const { user } = useAuth();
   const d = c.design; const [open, setOpen] = useState(false); const [hint, setHint] = useState(0); const [sol, setSol] = useState(false); const [full, setFull] = useState(false);
-  const ref = useRef(); const api = useRef(); const shell = useRef(); const [seen, setSeen] = useState(false); const [active, setActive] = useState(false);
+  const ref = useRef(); const api = useRef(); const shell = useRef(); const [seen, setSeen] = useState(false); const [active, setActive] = useState(false); const [pick, setPick] = useState(false);
   useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '400px' }); io.observe(ref.current); return () => io.disconnect(); }, []);
   useEffect(() => { if (!active) return; const out = (e) => { if (shell.current && !shell.current.contains(e.target)) setActive(false); }; document.addEventListener('pointerdown', out); return () => document.removeEventListener('pointerdown', out); }, [active]);
   useEffect(() => { document.body.style.overflow = full ? 'hidden' : ''; const k = (e) => e.key === 'Escape' && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [full]);
@@ -181,17 +183,34 @@ function Design({ c }) {
       </div>
       <div ref={shell} className={'board-shell' + (full ? ' full' : '')}>
         <div className="board-bar">
-          <span>{t.board}{active ? t.active : ''}</span>
+          <span className="bt">🖍️<span className="bt-txt"> {t.board.replace('🖍️ ', '')}{active ? t.active : ''}</span></span>
           <span className="sp" />
           <span className="shapes" title={t.shapesHint}>
-            {[['db', '🗄️'], ['server', '🖥️'], ['cache', '⚡'], ['queue', '📨'], ['lb', '🔀'], ['user', '👤']].map(([k, e]) => (
+            {SHAPES.map(([k, e]) => (
               <button key={k} className="btn small" onClick={() => { setActive(true); api.current?.insertShape?.(k); }} title={t.shapeNames[k]}>{e} {t.shapeNames[k]}</button>
             ))}
           </span>
-          <button className="btn small" onClick={() => api.current?.resetScene()}>{t.clear}</button>
-          <button className="btn small" onClick={() => setFull(!full)}>{full ? t.exitFull : t.full}</button>
+          <button className="btn small fig-btn" onClick={() => setPick(true)}>＋ {t.figures}</button>
+          <button className="btn small ib" onClick={() => api.current?.resetScene()} title={t.clear}>🧹<span className="ib-txt"> {t.clear}</span></button>
+          <button className="btn small ib" onClick={() => setFull(!full)} title={full ? t.exitFull : t.full}>{full ? '✕' : '⤢'}<span className="ib-txt"> {full ? t.exitFull : t.full}</span></button>
         </div>
-        <div className="board">{!active && !full && <div className="veil" onClick={() => setActive(true)}><span>{t.veil}</span></div>}{seen ? <Board id={c.n} title={d.title} apiRef={api} lang={lang} user={user} /> : <div className="loading">{t.boardIdle}</div>}</div>
+        {pick && (
+          <div className="sheet-bg" onClick={() => setPick(false)}>
+            <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t.figures}>
+              <div className="sheet-grab" />
+              <div className="sheet-head"><b>{t.insertFig}</b><button className="sheet-x" onClick={() => setPick(false)} aria-label="✕">✕</button></div>
+              <div className="sheet-grid">
+                {SHAPES.map(([k, e, col]) => (
+                  <button key={k} className={'sheet-tile c-' + col} onClick={() => { setActive(true); api.current?.insertShape?.(k); setPick(false); }}>
+                    <span className="st-e">{e}</span><span className="st-n">{t.shapeNames[k]}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="sheet-note">{t.figNote}</p>
+            </div>
+          </div>
+        )}
+        <div className="board">{!active && !full && <div className="veil" onClick={() => setActive(true)}><span>{t.veil}</span></div>}{seen ? <Board id={c.n} title={d.title} titles={{ es: CHAPTERS[c.n - 1].design.title, en: chapterIn(CHAPTERS[c.n - 1], 'en').design.title }} apiRef={api} lang={lang} user={user} /> : <div className="loading">{t.boardIdle}</div>}</div>
       </div>
       <div className="sol">
         <button className="btn" onClick={() => setSol(!sol)}>{sol ? t.hideSol : t.showSol} {sol ? '' : t.tryFirst}</button>
