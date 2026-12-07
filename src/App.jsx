@@ -101,7 +101,7 @@ function Home() {
         </section>
         {parts.map((p, pi) => (
           <section key={pi} className={'part min c-' + ['b', 'p', 'g'][pi]}>
-            <h2><span className="pill">{['I', 'II', 'III'][pi]}</span>{p.name.replace(/^(Parte|Part) [IVX]+ · /, '')}</h2><p className="muted">{p.desc}</p>
+            <h2><span className="ppill">{['I', 'II', 'III'][pi]}</span>{p.name.replace(/^(Parte|Part) [IVX]+ · /, '')}</h2><p className="muted">{p.desc}</p>
             <div className="tiles">
               {CHAPTERS.filter(c0 => c0.part === pi).map(c0 => {
                 const c = chapterIn(c0, lang);
@@ -164,7 +164,7 @@ function Design({ c }) {
   const d = c.design; const [open, setOpen] = useState(false); const [hint, setHint] = useState(0); const [sol, setSol] = useState(false); const [full, setFull] = useState(false);
   const ref = useRef(); const api = useRef(); const shell = useRef(); const [seen, setSeen] = useState(false); const [active, setActive] = useState(false);
   useEffect(() => { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: '400px' }); io.observe(ref.current); return () => io.disconnect(); }, []);
-  useEffect(() => { if (!active) return; const out = (e) => { if (shell.current && !shell.current.contains(e.target)) setActive(false); }; document.addEventListener('mousedown', out); return () => document.removeEventListener('mousedown', out); }, [active]);
+  useEffect(() => { if (!active) return; const out = (e) => { if (shell.current && !shell.current.contains(e.target)) setActive(false); }; document.addEventListener('pointerdown', out); return () => document.removeEventListener('pointerdown', out); }, [active]);
   useEffect(() => { document.body.style.overflow = full ? 'hidden' : ''; const k = (e) => e.key === 'Escape' && setFull(false); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [full]);
   return (
     <div ref={ref}>

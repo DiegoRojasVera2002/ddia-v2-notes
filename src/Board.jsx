@@ -163,6 +163,8 @@ export default function Board({ id, title, apiRef, lang = 'es', user = null }) {
         api.updateScene({ elements: [...api.getSceneElements(), ...els] });
       };
       apiRef.current = api;
+      // En pantallas chicas, encuadra el contenido para que no quede cortado.
+      if (typeof window !== 'undefined' && wrap.current && wrap.current.clientWidth < 700) setTimeout(() => { try { api.scrollToContent(api.getSceneElements(), { fitToViewport: true, viewportZoomFactor: 0.85 }); } catch {} }, 350);
     }} initialData={{ ...initial, libraryItems: libraryFor(lang) }} onChange={onChange} langCode={lang === 'en' ? 'en' : 'es-ES'} UIOptions={{ canvasActions: { loadScene: true, saveToActiveFile: false } }} />
     </div>
   );
